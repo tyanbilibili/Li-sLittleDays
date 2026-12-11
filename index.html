@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EFE6D6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23C08268'/%3E%3Ccircle cx='16' cy='18' r='7.5' fill='%23F6EFE2'/%3E%3Ccircle cx='13.4' cy='16.6' r='1.3' fill='%234A3F35'/%3E%3Ccircle cx='18.6' cy='16.6' r='1.3' fill='%234A3F35'/%3E%3C/svg%3E">
+<title>它的小日子</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css">
+<link rel="stylesheet" href="src/styles/main.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- 舞台：场景 + 家具 + 纸片人 -->
+  <div class="stage" id="stage">
+    <div class="scene-world" id="sceneWorld">
+      <div class="scene-img" id="sceneImg"></div>
+      <div class="scene-tint"></div>
+      <div class="scene-vignette"></div>
+      <div class="motes" id="motes"></div>
+
+      <!-- 家具：后景层（小栗身后） -->
+      <div class="furn-layer" id="furnBack"></div>
+
+      <!-- 榛果（院子） -->
+      <div class="nuts" id="nuts"></div>
+
+      <!-- 小栗纸片人 -->
+      <div class="kuri" id="kuri">
+        <div class="kuri-shadow"></div>
+        <img class="kuri-sprite" id="kuriSprite" alt="小栗">
+      </div>
+
+      <!-- 家具：前景层（小栗身前） -->
+      <div class="furn-layer" id="furnFront"></div>
+    </div>
+
+    <!-- 出行中的状态 -->
+    <div class="away" id="awayBadge" hidden>
+      <span class="away-dot"></span>
+      <span id="awayText">它出门了</span>
+    </div>
+  </div>
+
+  <!-- 鸟屋访客 -->
+  <aside class="visitor-invite" id="visitorInvite" hidden aria-live="polite">
+    <div class="visitor-icon" id="visitorIcon">✦</div>
+    <div class="visitor-copy">
+      <strong id="visitorTitle">有位小客人来了</strong>
+      <span id="visitorText">它在鸟屋旁边等了一会儿。</span>
+    </div>
+    <button class="visitor-action" id="btnWelcome" type="button">招待</button>
+  </aside>
+
+  <section class="sheet visitor-sheet" id="sheetVisitor" hidden aria-label="招待访客">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="visitorSheetTitle">招待小客人</h2>
+    <p class="sheet-sub" id="visitorSheetSub">从旅途中带回的东西里，挑一样送给它吧。</p>
+    <div class="visitor-food-list" id="visitorFoodList"></div>
+    <button class="btn btn-ghost" id="btnVisitorGoodbye" type="button">先和它说再见</button>
+  </section>
+
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="purse">
+      <span class="coin" id="coinHazelnut">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.6c3.6 2.1 5.6 5 5.6 8 0 3.3-2.5 5.6-5.6 5.6S4.4 13.9 4.4 10.6c0-3 2-5.9 5.6-8z"/><path d="M6.6 5.6c1 .4 2 .5 3.4.5s2.4-.1 3.4-.5"/></svg>
+        <b id="hazelnutCount">300</b>
+      </span>
+      <span class="coin coin-amber" id="coinAmber">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5c2.6 2.2 4.6 4.6 4.6 7.1 0 2.7-2 4.7-4.6 4.7S5.4 12.3 5.4 9.6c0-2.5 2-4.9 4.6-7.1z"/></svg>
+        <b id="amberCount">6</b>
+      </span>
+    </div>
+    <span class="season-mark" id="seasonMark" aria-label="当前时间氛围">秋 · 夜里</span>
+    <button class="mail-btn" id="btnMail" type="button" aria-label="信箱">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5h17v8.2a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3z"/><path d="M3.5 10.5 12 4.2l8.5 6.3"/><path d="M8 14.2h8"/></svg>
+      <em class="badge" id="mailBadge">3</em>
+    </button>
+  </header>
+
+  <!-- 一瞥 -->
+  <div class="glimpse-wrap">
+    <div class="slip" id="glimpseSlip">
+      <p class="slip-label">一瞥</p>
+      <p class="slip-text" id="glimpseText">它在煮蘑菇汤。</p>
+    </div>
+  </div>
+
+  <!-- 场景主操作 -->
+  <div class="action-wrap">
+    <button class="btn btn-solid btn-main" id="btnMain" type="button">准备行囊</button>
+    <div class="sub-actions" id="subActions">
+      <button class="btn btn-mini" id="btnGift" type="button">留点什么</button>
+      <button class="btn btn-mini" id="btnSay" type="button">说句话</button>
+      <button class="btn btn-mini" id="btnDecor" type="button">布置</button>
+    </div>
+  </div>
+
+  <!-- 场景导航 -->
+  <nav class="nav">
+    <button class="nav-item is-on" data-scene="home" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6.5 10.2V20h11v-9.8"/><path d="M10 20v-5.2h4V20"/></svg>
+      <span>家中</span>
+    </button>
+    <button class="nav-item" data-scene="yard" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 19c0-4 1.6-7 5-7s5 3 5 7"/><path d="M12 12V6"/><path d="M12 6c-1.6-1-1.8-2.6-1.2-4"/><path d="M12 6c1.6-1 1.8-2.6 1.2-4"/></svg>
+      <span>院子</span>
+    </button>
+    <button class="nav-item" data-scene="shop" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1 12H5z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/><path d="M4 12h16"/></svg>
+      <span>商店</span>
+    </button>
+    <button class="nav-item" data-scene="memory" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14v15H5z"/><path d="M8 4.5v15M11 9h5M11 12h5M11 15h3"/></svg>
+      <span>回忆册</span>
+    </button>
+    <button class="nav-item" data-scene="mail" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5h17v8.2a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3z"/><path d="M3.5 10.5 12 4.2l8.5 6.3"/><path d="M8 14.2h8"/></svg>
+      <span>信箱</span>
+    </button>
+  </nav>
+
+  <!-- 遮罩 -->
+  <div class="scrim" id="scrim" hidden></div>
+
+  <!-- 行囊 -->
+  <section class="sheet sheet-tall" id="sheetPack" hidden aria-label="行囊">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title">给它收拾行李</h2>
+    <p class="sheet-sub">带点吃的吧。它去得远的时候，会用得上。</p>
+
+    <div class="pack-slots" id="packSlots"></div>
+
+    <div class="pack-tabs" id="packTabs">
+      <button class="tab is-on" data-pk="bento" type="button">便当</button>
+      <button class="tab" data-pk="tool" type="button">道具</button>
+      <button class="tab" data-pk="charm" type="button">护身符</button>
+    </div>
+    <div class="pack-list" id="packList"></div>
+
+    <div class="pack-foot">
+      <button class="btn btn-ghost" data-close type="button">再想想</button>
+      <button class="btn btn-solid" id="btnPackDone" type="button">准备好了</button>
+    </div>
+  </section>
+
+  <!-- 布置 -->
+  <section class="sheet" id="sheetDecor" hidden aria-label="布置">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title">布置一下</h2>
+    <p class="sheet-sub">家具不只是好看。放了画架，它就会去写生。</p>
+    <div class="pack-tabs" id="decorTabs">
+      <button class="tab is-on" data-area="yard" type="button">院子</button>
+      <button class="tab" data-area="home" type="button">家中</button>
+    </div>
+    <div class="pack-list" id="decorList"></div>
+    <button class="btn btn-ghost" data-close type="button" style="width:100%;margin-top:14px">好了</button>
+  </section>
+
+  <!-- 商店 -->
+  <section class="panel" id="panelShop" hidden aria-label="商店">
+    <header class="panel-head">
+      <button class="panel-back" data-close type="button" aria-label="返回">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+      </button>
+      <h2>商店</h2>
+    </header>
+    <nav class="tabs" id="shopTabs">
+      <button class="tab is-on" data-shop="bento" type="button">便当</button>
+      <button class="tab" data-shop="tool" type="button">道具</button>
+      <button class="tab" data-shop="furniture" type="button">家具</button>
+      <button class="tab" data-shop="charm" type="button">护身符</button>
+    </nav>
+    <div class="panel-body" id="shopBody"></div>
+  </section>
+
+  <!-- 留点什么 -->
+  <section class="sheet" id="sheetGift" hidden aria-label="留点什么">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title">留点什么给它</h2>
+    <p class="sheet-sub">放在门口就好。它不一定用得上，但它知道。</p>
+    <div class="gift-list" id="giftList"></div>
+    <button class="btn btn-ghost" data-close type="button">算了</button>
+  </section>
+
+  <!-- 说句话 -->
+  <section class="sheet" id="sheetSay" hidden aria-label="说句话">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title">说句话</h2>
+    <p class="sheet-sub">它不一定回答。但你说的，它会记得。</p>
+    <div class="say-list" id="sayList"></div>
+    <div class="say-input">
+      <input id="sayInput" type="text" maxlength="24" placeholder="或者自己写一句……" autocomplete="off">
+      <button class="btn btn-solid" id="saySend" type="button">放进去</button>
+    </div>
+  </section>
+
+  <!-- 回忆册 -->
+  <section class="panel" id="panelMemory" hidden aria-label="回忆册">
+    <header class="panel-head">
+      <button class="panel-back" data-close type="button" aria-label="返回">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+      </button>
+      <h2>回忆册</h2>
+      <button class="memory-export" id="btnMemoryExport" type="button">导出长图</button>
+    </header>
+    <div class="panel-body memory-body" id="memoryBody"></div>
+  </section>
+
+  <!-- 信箱 -->
+  <section class="panel" id="panelMail" hidden aria-label="信箱">
+    <header class="panel-head">
+      <button class="panel-back" data-close type="button" aria-label="返回">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+      </button>
+      <h2>信箱</h2>
+    </header>
+    <nav class="tabs" id="mailTabs">
+      <button class="tab is-on" data-tab="traces" type="button">它寄来的 <em id="traceCount">2</em></button>
+      <button class="tab" data-tab="mail" type="button">邮包 <em id="parcelCount">1</em></button>
+    </nav>
+    <div class="panel-body" id="mailBody"></div>
+  </section>
+
+  <!-- 明信片详情 -->
+  <section class="panel panel-card" id="panelTrace" hidden aria-label="痕迹">
+    <header class="panel-head">
+      <button class="panel-back" id="traceBack" type="button" aria-label="返回">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+      </button>
+      <h2 id="traceTitle">明信片</h2>
+    </header>
+    <div class="panel-body" id="traceBody"></div>
+  </section>
+
+  <!-- 提示 -->
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

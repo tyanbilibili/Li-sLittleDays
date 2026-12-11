@@ -1,0 +1,949 @@
+{
+  "version": 2,
+  "currencies": {
+    "hazelnut": {
+      "name": "榛果",
+      "icon": "hazelnut"
+    },
+    "amber": {
+      "name": "琥珀",
+      "icon": "amber"
+    }
+  },
+  "scenes": {
+    "home": {
+      "id": "home",
+      "name": "家中",
+      "art": "art/scene/home-bg.webp",
+      "kuriDefault": "door",
+      "kuriAnchors": {
+        "door": {
+          "x": 22,
+          "y": 25,
+          "h": 25
+        },
+        "step": {
+          "x": 38,
+          "y": 27,
+          "h": 24
+        },
+        "wall": {
+          "x": 55,
+          "y": 25,
+          "h": 23
+        },
+        "mail": {
+          "x": 70,
+          "y": 23,
+          "h": 22
+        }
+      }
+    },
+    "yard": {
+      "id": "yard",
+      "name": "院子",
+      "art": "art/scene/yard.webp",
+      "kuriDefault": "tree",
+      "kuriAnchors": {
+        "tree": {
+          "x": 27,
+          "y": 22,
+          "h": 18
+        },
+        "path": {
+          "x": 48,
+          "y": 19,
+          "h": 17
+        },
+        "shelf": {
+          "x": 23,
+          "y": 20,
+          "h": 17
+        },
+        "gate": {
+          "x": 61,
+          "y": 20,
+          "h": 16
+        }
+      }
+    }
+  },
+  "yard": {
+    "growMs": 10800000,
+    "yieldMin": 18,
+    "yieldMax": 40,
+    "spots": [
+      [
+        12,
+        62
+      ],
+      [
+        22,
+        70
+      ],
+      [
+        33,
+        64
+      ],
+      [
+        43,
+        74
+      ],
+      [
+        52,
+        66
+      ],
+      [
+        61,
+        78
+      ],
+      [
+        70,
+        68
+      ],
+      [
+        80,
+        76
+      ],
+      [
+        27,
+        84
+      ],
+      [
+        46,
+        88
+      ],
+      [
+        64,
+        86
+      ],
+      [
+        85,
+        88
+      ],
+      [
+        16,
+        90
+      ],
+      [
+        38,
+        94
+      ],
+      [
+        74,
+        94
+      ]
+    ]
+  },
+  "beats": [
+    {
+      "id": "cook_soup",
+      "title": "煮汤",
+      "mood": "idle",
+      "glimpse": "它在煮蘑菇汤。锅还在咕嘟，屋子里都是香味。"
+    },
+    {
+      "id": "read_book",
+      "title": "看书",
+      "mood": "idle",
+      "glimpse": "它趴在窗台上翻一本很旧的书。翻得很慢。"
+    },
+    {
+      "id": "write_letter",
+      "title": "写信",
+      "mood": "idle",
+      "glimpse": "它在写信。写写停停，好像不知道该说什么。"
+    },
+    {
+      "id": "sort_stones",
+      "title": "整理小石头",
+      "mood": "happy",
+      "glimpse": "它把捡来的石头一颗颗排好。排得整整齐齐。"
+    },
+    {
+      "id": "nap",
+      "title": "打盹",
+      "mood": "idle",
+      "glimpse": "它蜷在门口睡着了。耳朵一动一动的。"
+    },
+    {
+      "id": "stare_window",
+      "title": "发呆",
+      "mood": "idle",
+      "glimpse": "它望着窗外。也不知道在看什么。"
+    },
+    {
+      "id": "paint",
+      "title": "写生",
+      "mood": "happy",
+      "glimpse": "它支起画架，在画院子里的树。画得歪歪的。"
+    },
+    {
+      "id": "lamp_read",
+      "title": "灯下看书",
+      "mood": "idle",
+      "glimpse": "石灯笼亮着。它坐在灯下看书。"
+    },
+    {
+      "id": "roll",
+      "title": "打滚",
+      "mood": "happy",
+      "glimpse": "它在地毯上打滚。肚皮朝上。"
+    },
+    {
+      "id": "bird",
+      "title": "看鸟",
+      "mood": "happy",
+      "glimpse": "鸟屋来客人了。它在窗边偷看。"
+    },
+    {
+      "id": "moon",
+      "title": "看月亮",
+      "mood": "idle",
+      "glimpse": "它对着月光镜发呆。镜子里有个月亮。"
+    },
+    {
+      "id": "aurora",
+      "title": "看极光",
+      "mood": "happy",
+      "glimpse": "屋子里是淡绿色的。它仰着头。"
+    },
+    {
+      "id": "star",
+      "title": "数星星",
+      "mood": "happy",
+      "glimpse": "星落石在发微光。它在数星星。"
+    }
+  ],
+  "items": {
+    "bento": [
+      {
+        "id": "bento.scone",
+        "name": "野葡萄司康",
+        "price": 10,
+        "desc": "分量少，很快就会回来",
+        "dur": "short",
+        "dir": "near",
+        "icon": "bento"
+      },
+      {
+        "id": "bento.sandwich",
+        "name": "繁缕三明治",
+        "price": 25,
+        "desc": "快餐。它可能又想出门了",
+        "dur": "short",
+        "dir": "any",
+        "icon": "bento"
+      },
+      {
+        "id": "bento.bagel",
+        "name": "南瓜贝果",
+        "price": 60,
+        "desc": "分量足，想去更远的地方",
+        "dur": "long",
+        "dir": "far",
+        "icon": "bento"
+      },
+      {
+        "id": "bento.quiche",
+        "name": "蘑菇浓汤",
+        "price": 80,
+        "desc": "它的拿手。各方面都很稳",
+        "dur": "mid",
+        "dir": "any",
+        "icon": "bento"
+      },
+      {
+        "id": "bento.focaccia",
+        "name": "艾草佛卡夏",
+        "price": 100,
+        "desc": "偏好温暖的地方",
+        "dur": "mid",
+        "dir": "warm",
+        "icon": "bento"
+      },
+      {
+        "id": "bento.piroshki",
+        "name": "香葱馅饼",
+        "price": 100,
+        "desc": "偏好凉爽的地方",
+        "dur": "mid",
+        "dir": "cool",
+        "icon": "bento"
+      }
+    ],
+    "tool": [
+      {
+        "id": "tool.scarf",
+        "name": "小围巾",
+        "price": 150,
+        "desc": "容易去街市。明信片里它围着围巾",
+        "dest": "town",
+        "icon": "scarf"
+      },
+      {
+        "id": "tool.tent",
+        "name": "小帐篷",
+        "price": 300,
+        "desc": "容易去野外露营。明信片里会有帐篷",
+        "dest": "camp",
+        "icon": "tent"
+      },
+      {
+        "id": "tool.bowl",
+        "name": "木碗",
+        "price": 450,
+        "desc": "容易去水边。明信片里它坐在碗里当船",
+        "dest": "water",
+        "icon": "bowl"
+      },
+      {
+        "id": "tool.lantern",
+        "name": "小灯笼",
+        "price": 600,
+        "desc": "容易去夜路。明信片里它提着灯笼",
+        "dest": "lighthouse",
+        "icon": "lantern"
+      },
+      {
+        "id": "tool.tent2",
+        "name": "高级帐篷",
+        "price": 750,
+        "desc": "想去很远的地方。可能有旅伴同行",
+        "dest": "far",
+        "icon": "tent"
+      }
+    ],
+    "charm": [
+      {
+        "id": "charm.bell",
+        "name": "幸运铃",
+        "price": 3,
+        "cur": "amber",
+        "desc": "永久。明信片与伴手礼会更稀有",
+        "once": false,
+        "icon": "bag"
+      },
+      {
+        "id": "charm.clover",
+        "name": "四叶草",
+        "price": 1,
+        "cur": "amber",
+        "desc": "一次性。这一次会特别幸运",
+        "once": true,
+        "icon": "yard"
+      },
+      {
+        "id": "charm.compass",
+        "name": "方向护身符",
+        "price": 2,
+        "cur": "amber",
+        "desc": "一次性。引导它去陌生的地方",
+        "once": true,
+        "icon": "map"
+      }
+    ],
+    "furniture": [
+      {
+        "id": "furn.easel",
+        "name": "小画架",
+        "price": 200,
+        "cur": "hazelnut",
+        "desc": "它会去院子里写生",
+        "area": "yard",
+        "icon": "bag",
+        "unlocksBeat": "paint",
+        "art": "art/furniture/easel.png",
+        "layer": "back",
+        "frame": {
+          "x": 34,
+          "y": 26,
+          "w": 18
+        },
+        "interact": {
+          "pose": "paint",
+          "ax": 43,
+          "ay": 23,
+          "h": 17,
+          "facing": "left"
+        }
+      },
+      {
+        "id": "furn.umbrella_stand",
+        "name": "伞架",
+        "price": 120,
+        "cur": "hazelnut",
+        "desc": "下雨天它会打伞出门",
+        "area": "home",
+        "icon": "umbrella",
+        "unlocksBeat": null,
+        "art": "art/furniture/umbrella_stand.png",
+        "layer": "back",
+        "frame": {
+          "x": 46,
+          "y": 28,
+          "w": 11
+        },
+        "interact": {
+          "pose": "idle",
+          "ax": 40,
+          "ay": 24,
+          "h": 19,
+          "facing": "right"
+        }
+      },
+      {
+        "id": "furn.stone_lamp",
+        "name": "石灯笼",
+        "price": 300,
+        "cur": "hazelnut",
+        "desc": "夜里它会在灯下看书",
+        "area": "yard",
+        "icon": "lantern",
+        "unlocksBeat": "lamp_read",
+        "art": "art/furniture/stone_lamp.png",
+        "layer": "back",
+        "frame": {
+          "x": 61,
+          "y": 28,
+          "w": 12
+        },
+        "interact": {
+          "pose": "read",
+          "ax": 54,
+          "ay": 23,
+          "h": 16,
+          "facing": "right"
+        }
+      },
+      {
+        "id": "furn.rug",
+        "name": "羊毛地毯",
+        "price": 150,
+        "cur": "hazelnut",
+        "desc": "它会在上面打滚",
+        "area": "home",
+        "icon": "bag",
+        "unlocksBeat": "roll",
+        "art": "art/furniture/rug.png",
+        "layer": "front",
+        "frame": {
+          "x": 30,
+          "y": 26,
+          "w": 24
+        },
+        "interact": {
+          "pose": "sleepy",
+          "ax": 31,
+          "ay": 24,
+          "h": 13,
+          "facing": "right"
+        }
+      },
+      {
+        "id": "furn.birdhouse",
+        "name": "鸟屋",
+        "price": 400,
+        "cur": "hazelnut",
+        "desc": "会有访客来访",
+        "area": "yard",
+        "icon": "yard",
+        "unlocksBeat": "bird",
+        "art": "art/furniture/birdhouse.png",
+        "layer": "back",
+        "frame": {
+          "x": 71,
+          "y": 38,
+          "w": 13
+        },
+        "interact": {
+          "pose": "peek",
+          "ax": 64,
+          "ay": 25,
+          "h": 15,
+          "facing": "right"
+        }
+      },
+      {
+        "id": "furn.moon_mirror",
+        "name": "月光镜",
+        "price": 4,
+        "cur": "amber",
+        "desc": "夜里它会对着月亮发呆",
+        "area": "home",
+        "icon": "bag",
+        "unlocksBeat": "moon",
+        "rare": true,
+        "art": "art/furniture/moon_mirror.png",
+        "layer": "back",
+        "frame": {
+          "x": 58,
+          "y": 28,
+          "w": 15
+        },
+        "interact": {
+          "pose": "sit",
+          "ax": 52,
+          "ay": 24,
+          "h": 15,
+          "facing": "right"
+        }
+      },
+      {
+        "id": "furn.aurora_lamp",
+        "name": "极光灯",
+        "price": 6,
+        "cur": "amber",
+        "desc": "屋子会变成淡绿色",
+        "area": "home",
+        "icon": "lantern",
+        "unlocksBeat": "aurora",
+        "rare": true,
+        "art": "art/furniture/aurora_lamp.png",
+        "layer": "back",
+        "frame": {
+          "x": 72,
+          "y": 24,
+          "w": 9
+        },
+        "interact": {
+          "pose": "sit",
+          "ax": 66,
+          "ay": 21,
+          "h": 14,
+          "facing": "left"
+        }
+      },
+      {
+        "id": "furn.star_stone",
+        "name": "星落石",
+        "price": 8,
+        "cur": "amber",
+        "desc": "院子夜里会有微光",
+        "area": "yard",
+        "icon": "bag",
+        "unlocksBeat": "star",
+        "rare": true,
+        "art": "art/furniture/star_stone.png",
+        "layer": "front",
+        "frame": {
+          "x": 73,
+          "y": 25,
+          "w": 11
+        },
+        "interact": {
+          "pose": "sit",
+          "ax": 66,
+          "ay": 21,
+          "h": 14,
+          "facing": "right"
+        }
+      }
+    ]
+  },
+  "traces": [
+    {
+      "id": "tr_001",
+      "type": "postcard",
+      "art": "art/postcards/postcard-hill-01.webp",
+      "title": "从后山寄来的",
+      "text": "后山的风有点大。我找了个背风的地方坐着，看云。\n给你带了颗小石头，很光滑。",
+      "from": "小栗",
+      "date": "今天 14:20",
+      "read": false
+    },
+    {
+      "id": "tr_002",
+      "type": "note",
+      "title": "留在桌上的便签",
+      "text": "今天煮了蘑菇汤。\n给你留了一小碗，在锅里。",
+      "from": "小栗",
+      "date": "今天 11:05",
+      "read": false
+    }
+  ],
+  "mail": [
+    {
+      "id": "mail_welcome",
+      "sender": "kuri",
+      "title": "有你的包裹",
+      "body": "……有你的包裹。我先帮你收着了。不是我拆的。",
+      "attachments": [
+        {
+          "kind": "hazelnut",
+          "amount": 300,
+          "label": "榛果 ×300"
+        },
+        {
+          "kind": "amber",
+          "amount": 5,
+          "label": "琥珀 ×5"
+        },
+        {
+          "kind": "item",
+          "itemId": "tool.scarf",
+          "label": "小围巾"
+        }
+      ],
+      "date": "今天 09:00",
+      "claimed": false
+    }
+  ],
+  "gifts": [
+    {
+      "id": "gift.umbrella",
+      "name": "小伞",
+      "desc": "下雨天也许用得上",
+      "icon": "umbrella"
+    },
+    {
+      "id": "gift.berry",
+      "name": "浆果",
+      "desc": "酸酸甜甜的",
+      "icon": "berry"
+    },
+    {
+      "id": "gift.map",
+      "name": "地图",
+      "desc": "它喜欢看地图",
+      "icon": "map"
+    }
+  ],
+  "sayings": [
+    "今天有点累。",
+    "你今天怎么样？",
+    "记得吃饭。",
+    "没什么，就是想说说话。",
+    "外面在下雨。",
+    "今天看到一朵很像你的云。不对，是像熊。",
+    "晚饭吃什么好呢。",
+    "要是闷了，就出门走走。"
+  ],
+  "giftReplies": {
+    "gift.umbrella": "它看了一眼小伞，把它放到了门边。",
+    "gift.berry": "它眼睛亮了一下。……分你一颗。",
+    "gift.map": "它摊开地图看了很久。好像在计划什么。"
+  },
+  "sayReplies": [
+    "它耳朵动了一下。好像听见了。",
+    "它没抬头，但尾巴轻轻摇了摇。",
+    "……嗯。它把这句话记下了。",
+    "它停了一下，继续做手里的事。\n但是看起来开心了一点。",
+    "它小声重复了一遍你说的话。\n像在记住。",
+    "它往你这边挪了一点。就一点点。",
+    "它从鼻子里哼了一声。是那种高兴的哼法。",
+    "它看了你一眼，又移开了。\n刺好像松了一点。"
+  ],
+  "visitors": [
+    {
+      "id": "visitor.sparrow",
+      "name": "小麻雀",
+      "icon": "bird",
+      "line": "它叼来一根细细的草，放在鸟屋门口。",
+      "preference": "它好像喜欢山里捡来的小东西。",
+      "likes": [
+        "光滑的小石头",
+        "一片枫叶",
+        "橡果",
+        "一束雾里的蕨",
+        "风铃谷的种子"
+      ],
+      "reward": {
+        "hazelnut": 8
+      }
+    },
+    {
+      "id": "visitor.squirrel",
+      "name": "邻居栗鼠",
+      "icon": "squirrel",
+      "line": "它从树后探出头，闻了闻鸟屋旁的花。",
+      "preference": "它对香香的东西很感兴趣。",
+      "likes": [
+        "一小包茶叶",
+        "一枚贝壳",
+        "小块浮木",
+        "湿润的松果",
+        "一片会响的叶子"
+      ],
+      "reward": {
+        "hazelnut": 12
+      }
+    },
+    {
+      "id": "visitor.rabbit",
+      "name": "白耳朵",
+      "icon": "rabbit",
+      "line": "它带来一片很大的叶子，说是路上捡到的。",
+      "preference": "它喜欢安静的水边和柔软的小东西。",
+      "likes": [
+        "一片水草",
+        "小小的螺壳",
+        "一片外乡的叶子",
+        "白色小花",
+        "浅蓝色石片"
+      ],
+      "reward": {
+        "amber": 1
+      }
+    }
+  ],
+  "journey": {
+    "durations": {
+      "short": {
+        "minMs": 100000,
+        "maxMs": 160000,
+        "prodHours": "0.5-1.5"
+      },
+      "mid": {
+        "minMs": 200000,
+        "maxMs": 280000,
+        "prodHours": "6-24"
+      },
+      "long": {
+        "minMs": 380000,
+        "maxMs": 520000,
+        "prodHours": "24-72"
+      }
+    },
+    "destinations": [
+      {
+        "id": "dest.hill",
+        "name": "后山",
+        "durKey": "short",
+        "weight": 12,
+        "requiresTool": null,
+        "postcards": [
+          {
+            "art": "art/postcards/postcard-hill-01.webp",
+            "texts": [
+              "后山的风有点大。我找了个背风的地方坐着，看云。\n给你带了颗小石头，很光滑。",
+              "石阶上有露水。走得很慢。\n这样也挺好。",
+              "半山腰有片蕨草。我躺了一会儿。\n蚂蚁从我鼻子上爬过去。",
+              "遇到一棵很老的树。树皮裂开了，像地图。\n我看了很久。",
+              "今天爬到最高处了。\n远处的屋子亮着灯。有一盏是我们的。",
+              "捡到一根很长的羽毛。不知道是什么鸟的。\n给你留着。"
+            ]
+          }
+        ],
+        "souvenirs": [
+          "光滑的小石头",
+          "一片枫叶",
+          "橡果"
+        ]
+      },
+      {
+        "id": "dest.seaside",
+        "name": "海边",
+        "durKey": "mid",
+        "weight": 9,
+        "requiresTool": null,
+        "postcards": [
+          {
+            "art": "art/postcards/postcard-seaside-01.webp",
+            "texts": [
+              "海边没有人。我坐在礁石上看船。\n捡到一枚贝壳，给你。",
+              "浪很小。风是咸的。\n我把鞋脱了。",
+              "潮水退了，沙滩上有很多小洞。\n我挖了一下，什么都没有。也挺好。",
+              "有只海鸥一直看我。我也看它。\n我们互相看了很久，然后它走了。",
+              "日落的时候海水变成橘子色。\n我想让你也看看。",
+              "把脚埋进沙子里。暖暖的。\n差点睡着。"
+            ]
+          }
+        ],
+        "souvenirs": [
+          "一枚贝壳",
+          "海玻璃",
+          "小块浮木"
+        ]
+      },
+      {
+        "id": "dest.town",
+        "name": "小镇",
+        "durKey": "mid",
+        "weight": 8,
+        "requiresTool": "tool.scarf",
+        "postcards": [
+          {
+            "art": "art/postcards/postcard-town-01.webp",
+            "texts": [
+              "小镇的灯很暖。我走了很久。\n围巾很管用。",
+              "街上有烤面包的味道。\n我买不起，就站着闻了闻。",
+              "书店老板让我进去坐。我没买书。\n他好像不在意。",
+              "河边有座小石桥。我在桥上数船。\n数到第七艘就回家。",
+              "广场上有人在拉手风琴。\n我站着听完了整首。",
+              "给你带了一小包茶叶。\n是店里最便宜的那种。但是很香。"
+            ]
+          }
+        ],
+        "souvenirs": [
+          "旧纽扣",
+          "书签",
+          "一小包茶叶"
+        ]
+      },
+      {
+        "id": "dest.lighthouse",
+        "name": "灯塔",
+        "durKey": "long",
+        "weight": 5,
+        "requiresTool": "tool.lantern",
+        "postcards": [
+          {
+            "art": "art/postcards/postcard-lighthouse-01.webp",
+            "texts": [
+              "灯塔的光一亮一灭。\n我在下面坐到很晚。",
+              "这里很远。但是很安静。\n我想你可能喜欢安静。",
+              "守塔人给了我一杯热水。\n我们没怎么说话。",
+              "天黑以后星星特别多。\n我替你看了。",
+              "灯塔的墙上有很多划痕。是以前的船留下的。\n我摸了摸。",
+              "风把我的刺都吹歪了。\n但是心情很好。"
+            ]
+          }
+        ],
+        "souvenirs": [
+          "小块浮木",
+          "灯塔纪念章",
+          "夜里的石头"
+        ]
+      },
+      {
+        "id": "dest.camp",
+        "name": "营地",
+        "durKey": "mid",
+        "weight": 7,
+        "requiresTool": "tool.tent",
+        "postcards": [
+          {
+            "art": "art/postcards/postcard-camp-01.webp",
+            "texts": [
+              "帐篷搭好了。今晚睡在外面。\n星星比家里看到的多。",
+              "捡了些干柴。火点起来暖暖的。\n我烤了烤手心。",
+              "夜里有东西在草里走。我没去看。\n有点好奇，又有点怕。",
+              "早上帐篷上都是露水。\n草的味道很重。很好闻。",
+              "睡袋有点小。腿伸不直。\n但是很安心。"
+            ]
+          }
+        ],
+        "souvenirs": [
+          "一颗松果",
+          "小段麻绳",
+          "烧过的木柴"
+        ]
+      },
+      {
+        "id": "dest.water",
+        "name": "水边",
+        "durKey": "mid",
+        "weight": 6,
+        "requiresTool": "tool.bowl",
+        "postcards": [
+          {
+            "art": "art/postcards/postcard-water-01.webp",
+            "texts": [
+              "我坐在木碗里当小船。漂了一小段。\n碗很稳。",
+              "水很清，能看到底下的石头。\n我数了数，数不清。",
+              "有鱼。很小的那种。\n它们不怕我。",
+              "在水边坐久了，耳朵上都是水汽。\n我擦了擦。",
+              "把碗洗了一下，装了半碗水。\n尝了一口。凉的。"
+            ]
+          }
+        ],
+        "souvenirs": [
+          "圆圆的鹅卵石",
+          "一片水草",
+          "小小的螺壳"
+        ]
+      },
+      {
+        "id": "dest.far",
+        "name": "远方",
+        "durKey": "long",
+        "weight": 4,
+        "requiresTool": "tool.tent2",
+        "postcards": [
+          {
+            "art": "art/postcards/postcard-far-01.webp",
+            "texts": [
+              "路上遇到了同路的伙伴。是只小狐狸。\n我们一起走了一段。",
+              "坐了很久的车。窗外一直在变。\n我不困，一直看着。",
+              "这里的天和家里的不一样。\n说不上来哪里不一样。",
+              "住的地方有一扇很大的窗。\n我在窗边坐了很久。",
+              "有点想家了。但是还好。\n明天再玩一天。"
+            ]
+          }
+        ],
+        "souvenirs": [
+          "一片外乡的叶子",
+          "陌生车站的车票",
+          "旅伴送的小石子"
+        ]
+      },
+      {
+        "id": "dest.mist_forest",
+        "name": "雾林",
+        "durKey": "mid",
+        "weight": 5,
+        "requiresTool": null,
+        "postcards": [
+          {
+            "art": "art/postcards/postcard-mist-forest-01.webp",
+            "texts": [
+              "雾从树根一直漫到膝盖。我走得很慢，怕踩到睡着的蘑菇。",
+              "林子里没有风，只有水珠一颗颗掉下来。像很轻的雨。",
+              "遇到一只鹿。它看了我一会儿，然后走进雾里不见了。",
+              "树缝里有一点亮光。靠近才发现是好多只小虫。",
+              "雾散开了一小会儿，我看见整片林子都是绿色的。",
+              "给你带了几片香香的蕨叶。放在窗边应该很好闻。"
+            ]
+          }
+        ],
+        "souvenirs": [
+          "一束雾里的蕨",
+          "白色小花",
+          "湿润的松果"
+        ]
+      },
+      {
+        "id": "dest.wind_valley",
+        "name": "风铃谷",
+        "durKey": "long",
+        "weight": 3,
+        "requiresTool": null,
+        "postcards": [
+          {
+            "art": "art/postcards/postcard-wind-valley-01.webp",
+            "texts": [
+              "山谷里挂满了风铃。风一来，整条路都在唱歌。",
+              "我坐在高坡上看云。云跑得比我快很多。",
+              "有片叶子一直跟着我走。后来它被风吹走了。",
+              "谷底开着一小片蓝色的花。风停的时候，它们也不动。",
+              "今天的风很大，我的刺全都朝一个方向了。",
+              "在石头缝里找到一枚小种子。想带回来种种看。"
+            ]
+          }
+        ],
+        "souvenirs": [
+          "风铃谷的种子",
+          "一片会响的叶子",
+          "浅蓝色石片"
+        ]
+      }
+    ],
+    "returnNotes": {
+      "withBento": [
+        "回来了。有点累，但是很开心。\n……你准备的便当很好吃。",
+        "到家了。先喝了口水。\n便当我吃完了。一点没剩。",
+        "回来啦。鞋子上都是土。\n便当的味道让我走快了不少。",
+        "我回来了。先瘫一会儿。\n那个便当，谢谢。",
+        "外面很好，但是家里更好。\n便当很好吃。下次还想要。",
+        "回来了。带回一点小东西。\n便当我都吃掉了。真的。"
+      ],
+      "noBento": [
+        "回来了。有点累。\n（它好像饿着肚子回来的。）",
+        "回来了。先找了点水喝。\n（它好像饿着肚子回来的。）",
+        "到家了。它揉了揉肚子。\n（好像饿着肚子回来的。）",
+        "回来了。它看了一眼厨房。\n（好像饿着肚子回来的。）"
+      ]
+    }
+  }
+}

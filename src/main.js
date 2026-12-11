@@ -1,0 +1,81 @@
+// 《它的小日子》— 正式版
+import { initStage, mountSprite, renderPurse } from './ui/stage.js';
+import { dispatch, subscribe } from './core/store.js';
+import { initYard } from './ui/yard.js';
+import { initPack } from './ui/pack.js';
+import { initShop } from './ui/shop.js';
+import { initDecor, openVisitorSheet, renderVisitorInvite } from './ui/decor.js';
+import { initJourney } from './ui/journey.js';
+import { initMailbox, renderCounts, renderList as renderMailList } from './ui/mailbox.js';
+import { initMemoryBook, renderMemoryBook } from './ui/memorybook.js';
+import { initInteract } from './ui/interact.js';
+
+async function boot() {
+  const res = await fetch('content/demo.json');
+  if (!res.ok) throw new Error('内容表加载失败: ' + res.status);
+  const content = await res.json();
+
+  mountSprite();
+  initMailbox(content);
+  initMemoryBook(content);
+  initInteract(content);
+  initPack(content);
+  initDecor(content);
+  initShop(content);
+  initYard(content);
+  initJourney(content);
+  initStage(content);
+
+  document.querySelector('#btnWelcome')?.addEventListener('click', () => {
+    openVisitorSheet();
+  });
+
+  document.querySelector('#btnVisitorGoodbye')?.addEventListener('click', () => {
+    dispatch({ type: 'DISMISS_VISITOR' });
+    document.querySelector('#scrim').hidden = true;
+    document.querySelector('#sheetVisitor').hidden = true;
+  });
+
+  document.addEventListener('app:open-memory', renderMemoryBook);
+  subscribe((state, action) => {
+    if (['HARVEST', 'BUY', 'CLAIM_MAIL', 'ARRIVE', 'RESET'].includes(action.type)) renderPurse();
+    if (['DELIVER_TRACES', 'ARRIVE', 'MARK_READ', 'CLAIM_MAIL', 'SAVE_MEMORY_CARD', 'WELCOME_VISITOR', 'FEED_VISITOR', 'DISMISS_VISITOR'].includes(action.type)) {
+      renderCounts();
+      if (!document.querySelector('#panelMail').hidden) renderMailList();
+      if (!document.querySelector('#panelMemory').hidden) renderMemoryBook();
+    }
+    if (['VISITOR_ARRIVE', 'WELCOME_VISITOR', 'FEED_VISITOR', 'DISMISS_VISITOR', 'RESET'].includes(action.type)) {
+      renderVisitorInvite();
+      if (['WELCOME_VISITOR', 'FEED_VISITOR'].includes(action.type)) renderPurse();
+    }
+  });
+
+  renderCounts();
+  renderVisitorInvite();
+
+  document.body.animate(
+    [{ opacity: 0 }, { opacity: 1 }],
+    { duration: 520, easing: 'ease-out' }
+  );
+}
+
+boot().catch(err => {
+  console.error(err);
+  const app = document.getElementById('app');
+  if (app) {
+    app.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'boot-error';
+    const message = document.createElement('p');
+    message.textContent = '今天的小日子还没准备好。';
+    const detail = document.createElement('small');
+    detail.textContent = '请再试一次。';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn btn-solid';
+    retry.textContent = '重新加载';
+    retry.addEventListener('click', () => location.reload());
+    box.append(message, detail, retry);
+    app.append(box);
+  }
+});
