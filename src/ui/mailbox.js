@@ -1,14 +1,21 @@
 // 信箱面板：它寄来的（痕迹） / 邮包（附件邮件）
 import { $, el, toast, ICONS } from '../core/util.js';
+import { chapterChoices } from '../game/stories.js';
 import { getState, dispatch } from '../core/store.js';
 
 let content = null;
+const storyIndex = new Map();
+const dateLabel = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 let currentTab = 'traces';
 
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 export function initMailbox(c) {
   content = c;
+  storyIndex.clear();
+  for (const arc of c.storyArcs) for (const chapter of arc.chapters) {
+    storyIndex.set(`story:${arc.id}:${chapter.id}`, { arc, day: storyIndex.size + 1 });
+  }
   document.addEventListener('app:open-mail', () => { renderCounts(); renderList(); });
 
   $('#mailTabs').addEventListener('click', e => {
@@ -30,7 +37,8 @@ export function initMailbox(c) {
 export function renderCounts() {
   const s = getState();
   const all = allTraces();
-  const unread = all.filter(t => !s.tracesRead.includes(t.id)).length;
+  const read = new Set(s.tracesRead);
+  const unread = all.filter(t => !read.has(t.id)).length;
   const parcels = content.mail.filter(m => !s.mailClaimed.includes(m.id)).length;
   $('#traceCount').textContent = unread || all.length;
   $('#parcelCount').textContent = parcels;
@@ -43,7 +51,7 @@ export function renderCounts() {
 // 内置痕迹 + 出行带回的痕迹
 function allTraces() {
   const s = getState();
-  return [...(s.traces || []), ...content.traces];
+  return [...s.traces, ...(s.outing.legacyMail ? content.traces : [])];
 }
 
 export function renderList(tab = currentTab) {
@@ -58,9 +66,23 @@ export function renderList(tab = currentTab) {
       body.append(emptyState('信箱还是空的。'));
       return;
     }
-    for (const t of all) {
-      body.append(traceCard(t, s));
+    const read = new Set(s.tracesRead);
+    const recent = all.filter(t => !read.has(t.id));
+    const archive = all.filter(t => read.has(t.id));
+    for (const t of recent) body.append(traceCard(t, false));
+    // 未读永远可见，旧信分批绘制，避免打开信箱就生成一整年的卡片。
+    let offset = 0;
+    const more = el('button', { class: 'btn btn-ghost', type: 'button', onclick: appendBatch });
+    function appendBatch() {
+      more.remove();
+      for (const t of archive.slice(offset, offset + 20)) body.append(traceCard(t, true));
+      offset += 20;
+      if (offset < archive.length) {
+        more.textContent = `再翻一些旧信 · 还有 ${archive.length - offset} 封`;
+        body.append(more);
+      }
     }
+    appendBatch();
   } else {
     if (!content.mail.length) {
       body.append(emptyState('没有邮包。'));
@@ -72,22 +94,28 @@ export function renderList(tab = currentTab) {
   }
 }
 
+function traceDate(t) {
+  return Number.isFinite(t.sentAt)
+    ? dateLabel.format(t.sentAt)
+    : t.date || '';
+}
+
 function emptyState(text) {
   return el('p', { class: 'card-text', style: 'text-align:center;padding:40px 0;color:var(--ink-faint)' }, text);
 }
 
-function traceCard(t, s) {
-  const read = s.tracesRead.includes(t.id);
-  const kicker = t.type === 'postcard' ? '明信片' : '便签';
+function traceCard(t, read) {
+  const entry = storyIndex.get(t.id);
+  const kicker = kindOf(t);
   return el('button', {
     class: `card${read ? '' : ' is-unread'}`,
     type: 'button',
     onclick: () => openTrace(t)
   },
     el('div', { class: 'card-kicker' }, el('span', { class: 'dot' }), kicker),
-    el('h3', { class: 'card-title' }, t.title),
-    el('p', { class: 'card-text' }, t.type === 'postcard' ? '点开看它写了什么……' : t.text),
-    el('div', { class: 'card-meta' }, el('span', {}, t.from), el('span', {}, t.date))
+    el('h3', { class: 'card-title' }, t.type === 'postcard' && !read ? '小栗寄来的明信片' : t.title),
+    el('p', { class: 'card-text' }, t.type === 'postcard' ? '点开看它写了什么……' : t.type === 'story' ? `第 ${entry?.day ?? t.chapter} 封 · ${entry?.arc.title ?? "手写信"}` : t.text),
+    el('div', { class: 'card-meta' }, el('span', {}, t.from), el('span', {}, traceDate(t)))
   );
 }
 
@@ -136,13 +164,16 @@ function parcelCard(m, s) {
   );
 }
 
+function kindOf(t) { return t.type === 'postcard' ? '明信片' : t.type === 'story' ? '手写信' : '便签'; }
+
 function openTrace(t) {
   const body = $('#traceBody');
-  $('#traceTitle').textContent = t.type === 'postcard' ? '明信片' : '便签';
+  $('#traceTitle').textContent = kindOf(t);
   body.innerHTML = '';
 
+  const entry = storyIndex.get(t.id);
   const text = el('p', { class: 'postcard-text' }, t.text);
-  const sign = el('p', { class: 'postcard-sign' }, `—— ${t.from}`);
+  const sign = el('p', { class: 'postcard-sign' }, `—— ${t.from} · ${traceDate(t)}`);
 
   if (t.type === 'postcard') {
     dispatch({ type: 'SAVE_MEMORY_CARD', id: t.id });
@@ -155,12 +186,39 @@ function openTrace(t) {
     ));
   } else {
     body.append(el('div', { class: 'note-paper' },
-      el('p', { class: 'postcard-from' }, t.title),
-      text, sign
+      el('h3', { class: 'postcard-from' }, t.title),
+      t.type === 'story' ? el('p', { class: 'story-sequence' }, `第 ${entry?.day ?? t.chapter} 封 · ${entry?.arc.title || '手写信'} · ${t.chapter}/${entry?.arc.chapters.length ?? t.chapter}`) : null,
+      text, t.echo ? el('p', { class: 'story-echo' }, t.echo) : null, sign,
+      entry && t.chapter === entry.arc.chapters.length ? el('p', { class: 'story-sequence' }, `夹进回忆册的小物 · ${entry.arc.keepsake}`) : null,
+      t.type === 'story' ? storyReply(t) : null
     ));
   }
 
   dispatch({ type: 'MARK_READ', id: t.id });
   renderCounts();
   $('#panelTrace').hidden = false;
+}
+
+function storyReply(trace) {
+  const host = el('div', { class: 'story-reply' });
+  const choices = chapterChoices(content.storyArcs, trace);
+  function render() {
+    host.replaceChildren();
+    const selected = getState().traces.find(t => t.id === trace.id)?.reply;
+    if (selected !== undefined && choices[selected]) {
+      const choice = choices[selected];
+      host.append(el('p', { class: 'story-sequence' }, `你：${choice.label}`),
+        el('p', { class: 'postcard-text', role: 'status' }, choice.response));
+    } else if (choices.length) {
+      host.append(el('p', { class: 'story-sequence' }, '留一句回应（可选）'));
+      for (const [index, choice] of choices.entries()) host.append(el('button', {
+        class: 'btn btn-ghost', type: 'button', onclick: () => {
+          dispatch({ type: 'STORY_REPLY', id: trace.id, choice: index });
+          render();
+        }
+      }, choice.label));
+    }
+  }
+  render();
+  return host;
 }

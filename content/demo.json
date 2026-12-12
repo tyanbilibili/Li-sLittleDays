@@ -688,22 +688,17 @@
     }
   ],
   "journey": {
+    "departureDelayMs": { "first": 12000, "later": 90000 },
+    "firstTrip": {
+      "destinationId": "dest.hill",
+      "durationMs": 100000,
+      "souvenir": "光滑的小石头",
+      "postcardText": "我带着你留的便当去了后山。在背风的地方坐下，打开时还有一点温热。\n看见一颗很圆的石头，等我带回来给你。"
+    },
     "durations": {
-      "short": {
-        "minMs": 100000,
-        "maxMs": 160000,
-        "prodHours": "0.5-1.5"
-      },
-      "mid": {
-        "minMs": 200000,
-        "maxMs": 280000,
-        "prodHours": "6-24"
-      },
-      "long": {
-        "minMs": 380000,
-        "maxMs": 520000,
-        "prodHours": "24-72"
-      }
+      "short": { "minMs": 900000, "maxMs": 1800000 },
+      "mid": { "minMs": 3600000, "maxMs": 10800000 },
+      "long": { "minMs": 14400000, "maxMs": 28800000 }
     },
     "destinations": [
       {

@@ -37,9 +37,13 @@ function applyPose(pose) {
 function applyPlace(x, y, h, facing) {
   const k = root();
   if (!k) return;
-  k.style.left = x + '%';
+  k.style.setProperty('--actor-x', `${x}%`);
   k.style.bottom = y + '%';
-  if (h) k.style.height = h + '%';
+  if (h) {
+    k.style.height = `${h}%`;
+    // 侧躺是最宽的姿态；给换姿态与呼吸动画留出空间。
+    k.style.setProperty('--actor-width-factor', String(h * 0.0113));
+  }
   k.dataset.face = facing || cur.facing;
 }
 

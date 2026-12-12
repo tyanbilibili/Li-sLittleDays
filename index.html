@@ -6,8 +6,7 @@
 <meta name="theme-color" content="#EFE6D6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23C08268'/%3E%3Ccircle cx='16' cy='18' r='7.5' fill='%23F6EFE2'/%3E%3Ccircle cx='13.4' cy='16.6' r='1.3' fill='%234A3F35'/%3E%3Ccircle cx='18.6' cy='16.6' r='1.3' fill='%234A3F35'/%3E%3C/svg%3E">
 <title>它的小日子</title>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css">
+<meta name="description" content="给小栗留份便当，等它从路上寄来一张明信片。一款轻松的陪伴游戏。">
 <link rel="stylesheet" href="src/styles/main.css">
 </head>
 <body>
@@ -91,7 +90,7 @@
 
   <!-- 场景主操作 -->
   <div class="action-wrap">
-    <button class="btn btn-solid btn-main" id="btnMain" type="button">准备行囊</button>
+    <button class="btn btn-solid btn-main" id="btnMain" type="button">给小栗留份便当</button>
     <div class="sub-actions" id="subActions">
       <button class="btn btn-mini" id="btnGift" type="button">留点什么</button>
       <button class="btn btn-mini" id="btnSay" type="button">说句话</button>
@@ -129,8 +128,8 @@
   <!-- 行囊 -->
   <section class="sheet sheet-tall" id="sheetPack" hidden aria-label="行囊">
     <div class="sheet-handle"></div>
-    <h2 class="sheet-title">给它收拾行李</h2>
-    <p class="sheet-sub">带点吃的吧。它去得远的时候，会用得上。</p>
+    <h2 class="sheet-title">给小栗留份便当</h2>
+    <p class="sheet-sub">给它挑一份吃的。等它想出门了，会自己带上。</p>
 
     <div class="pack-slots" id="packSlots"></div>
 
@@ -142,8 +141,9 @@
     <div class="pack-list" id="packList"></div>
 
     <div class="pack-foot">
-      <button class="btn btn-ghost" data-close type="button">再想想</button>
-      <button class="btn btn-solid" id="btnPackDone" type="button">准备好了</button>
+      <button class="btn btn-ghost" data-close type="button">返回</button>
+      <button class="btn btn-ghost" id="btnPackCancel" type="button" hidden>暂不出门</button>
+      <button class="btn btn-solid" id="btnPackDone" type="button" disabled>留在桌上</button>
     </div>
   </section>
 
@@ -207,7 +207,19 @@
       <h2>回忆册</h2>
       <button class="memory-export" id="btnMemoryExport" type="button">导出长图</button>
     </header>
-    <div class="panel-body memory-body" id="memoryBody"></div>
+    <div class="panel-body memory-body">
+      <div id="memoryBody"></div>
+      <details class="save-tools">
+        <summary>存档与备份</summary>
+        <p>进度保存在当前浏览器。清除网站数据或更换设备前，请先导出存档。导入会替换当前进度。</p>
+        <div class="pack-foot">
+          <button type="button" class="btn btn-ghost" id="exportSave">导出存档</button>
+          <button type="button" class="btn btn-ghost" id="importSave">导入存档</button>
+          <input type="file" id="saveFile" accept=".json,application/json" hidden>
+        </div>
+        <p id="saveMessage" role="status"></p>
+      </details>
+    </div>
   </section>
 
   <!-- 信箱 -->
@@ -237,7 +249,8 @@
   </section>
 
   <!-- 提示 -->
-  <div class="toast" id="toast" hidden></div>
+  <p class="save-warning" id="saveWarning" role="alert" hidden>当前浏览器无法写入存档。进度可能只保留到关页；可在回忆册里导出备份。</p>
+  <div class="toast" id="toast" role="status" hidden></div>
 </div>
 
 <script type="module" src="src/main.js"></script>

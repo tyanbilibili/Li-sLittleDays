@@ -28,7 +28,7 @@ export function toast(msg, ms = 3200) {
   t.classList.remove('is-out');
   toastTimer = setTimeout(() => {
     t.classList.add('is-out');
-    setTimeout(() => { t.hidden = true; }, 320);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 320);
   }, ms);
 }
 

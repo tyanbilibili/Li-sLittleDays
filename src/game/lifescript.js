@@ -1,5 +1,6 @@
 // 生活剧本：分时段抽 beat，近期不重复，家具解锁新 beat
 import { getState } from '../core/store.js';
+import { seasonOf } from './season.js';
 
 // 时段 → 允许的 beat 关键字（用 id 前缀/情绪做粗筛）
 const SLOTS = [
@@ -55,61 +56,50 @@ const BEAT_POSE = {
   star:         { pose: 'sit',    at: 'furn.star_stone', scene: 'yard' }
 };
 
-export function beatPose(beatId) {
-  return BEAT_POSE[beatId] || { pose: 'idle', at: 'home:door', scene: 'home' };
+export function beatPose(beat) {
+  return beat.motion || BEAT_POSE[beat.id] || { pose: 'idle', at: 'home:door', scene: 'home' };
 }
 
-export function furnitureBeatOf(beatId) {
-  return FURNITURE_BEATS[beatId] || null;
+function hash(text) {
+  let value = 2166136261;
+  for (let i = 0; i < text.length; i++) value = Math.imul(value ^ text.charCodeAt(i), 16777619);
+  return (value >>> 0) / 2 ** 32;
 }
 
-function placedFurniture() {
-  const s = getState();
-  return [...(s.decor.home || []), ...(s.decor.yard || [])];
-}
-
-export function availableBeats(content, sceneKey) {
-  const placed = placedFurniture();
-  return content.beats.filter(b => {
-    const need = FURNITURE_BEATS[b.id];
-    if (need && !placed.includes(need)) return false;
-    if (sceneKey && beatPose(b.id).scene !== sceneKey) return false;
-    return true;
+// 同一时段切页或刷新不改写小栗正在做什么；换时段、换季或布置家具时才重新取样。
+export function pickBeat(content, scene, date = new Date()) {
+  const slot = currentSlot(date);
+  const season = seasonOf(date).key;
+  const { decor, traces } = getState();
+  // 一篇读完后，在家中留一小段尾声；出门仍按出行状态展示。
+  if (scene === 'home') {
+    const latest = traces.find(t => t.type === 'story');
+    if (latest?.readAt && new Date(latest.readAt).toDateString() === date.toDateString()
+        && currentSlot(new Date(latest.readAt)) === slot) {
+      const arc = content.storyArcs.find(a => a.id === latest.arcId);
+      if (arc?.afterword && latest.chapter === arc.chapters.length) {
+        return { id: `after-${arc.id}`, glimpse: arc.afterword, mood: 'idle', motion: arc.afterMotion };
+      }
+    }
+  }
+  const placed = new Set([...decor.home, ...decor.yard]);
+  const pool = content.beats.filter(beat => {
+    const need = beat.requiresFurniture || FURNITURE_BEATS[beat.id];
+    return beatPose(beat).scene === scene && (!need || placed.has(need))
+      && (!beat.slots || beat.slots.includes(slot)) && (!beat.seasons || beat.seasons.includes(season));
   });
-}
-
-// 抽一个 beat：分时段加权 + 避开最近 3 个 + 只取当前场景的
-export function pickBeat(content, prevId, sceneKey) {
-  const slot = currentSlot();
-  const bias = SLOT_BIAS[slot] || {};
-  const recent = (getState().life.recent || []).slice(0, 3);
-  const pool = availableBeats(content, sceneKey).filter(b => b.id !== prevId);
-
-  if (!pool.length) return content.beats.find(b => beatPose(b.id).scene === (sceneKey || 'home')) || content.beats[0];
-
-  const weights = pool.map(b => {
-    let w = bias[b.id] ?? 1.5;
-    if (recent.includes(b.id)) w *= 0.15;      // 近期出现过 → 大幅降权
-    return Math.max(w, 0.05);
-  });
-
-  const total = weights.reduce((a, b) => a + b, 0);
-  let r = Math.random() * total;
+  const weights = pool.map(beat => SLOT_BIAS[slot]?.[beat.id] ?? (beat.seasons ? 3 : beat.slots ? 2.5 : 1.5));
+  const nightDate = new Date(date);
+  if (date.getHours() < 6) nightDate.setDate(nightDate.getDate() - 1);
+  const dateKey = `${nightDate.getFullYear()}-${nightDate.getMonth()}-${nightDate.getDate()}`;
+  let r = hash(`${dateKey}:${slot}:${scene}`) * weights.reduce((sum, weight) => sum + weight, 0);
   for (let i = 0; i < pool.length; i++) {
     r -= weights[i];
     if (r <= 0) return pool[i];
   }
-  return pool[pool.length - 1];
+  return pool.at(-1);
 }
 
-// 出行时的一瞥文案
-export function awayLine(j) {
-  const name = j?.destinationName || '远方';
-  const lines = [
-    `它去${name}了。也不知道走到哪儿了。`,
-    `它不在家。行李是它自己收拾的。`,
-    `屋里空着。信箱里也许会有它寄来的东西。`,
-    `它去${name}了。……路上小心。`
-  ];
-  return lines[Math.floor(Math.random() * lines.length)];
+export function awayLine() {
+  return '小栗不在家。门口少了一双小脚印，桌上也少了一份便当。';
 }

@@ -20,6 +20,12 @@ export function initInteract(c) {
     if (e.target.id === 'scrim') closeAll();
   });
 
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!$('#panelTrace').hidden) $('#traceBack').click();
+    else closeAll();
+  });
+
   renderGifts();
   renderSayings();
 

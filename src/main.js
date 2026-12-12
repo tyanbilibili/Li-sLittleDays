@@ -1,20 +1,35 @@
 // 《它的小日子》— 正式版
 import { initStage, mountSprite, renderPurse } from './ui/stage.js';
-import { dispatch, subscribe } from './core/store.js';
+import { dispatch, saveNow, subscribe } from './core/store.js';
 import { initYard } from './ui/yard.js';
 import { initPack } from './ui/pack.js';
 import { initShop } from './ui/shop.js';
 import { initDecor, openVisitorSheet, renderVisitorInvite } from './ui/decor.js';
+import { initStories } from './game/stories.js';
 import { initJourney } from './ui/journey.js';
 import { initMailbox, renderCounts, renderList as renderMailList } from './ui/mailbox.js';
 import { initMemoryBook, renderMemoryBook } from './ui/memorybook.js';
 import { initInteract } from './ui/interact.js';
+import { initSaveFiles } from './ui/savefiles.js';
 
 async function boot() {
-  const res = await fetch('content/demo.json');
-  if (!res.ok) throw new Error('内容表加载失败: ' + res.status);
-  const content = await res.json();
+  async function load(path) {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(`${path}：${response.status}`);
+    return response.json();
+  }
+  const [content, expansion] = await Promise.all([load('content/demo.json'), load('content/stories.json')]);
+  content.beats.push(...expansion.daily);
+  content.storyArcs = expansion.arcs;
+  for (const destination of content.journey.destinations) {
+    const writing = expansion.travel[destination.id];
+    if (!writing) continue;
+    destination.postcards[0].texts.push(...writing.postcards);
+    destination.returnNotes = writing.returnNotes;
+  }
 
+  initSaveFiles();
+  saveNow();
   mountSprite();
   initMailbox(content);
   initMemoryBook(content);
@@ -39,10 +54,10 @@ async function boot() {
   document.addEventListener('app:open-memory', renderMemoryBook);
   subscribe((state, action) => {
     if (['HARVEST', 'BUY', 'CLAIM_MAIL', 'ARRIVE', 'RESET'].includes(action.type)) renderPurse();
-    if (['DELIVER_TRACES', 'ARRIVE', 'MARK_READ', 'CLAIM_MAIL', 'SAVE_MEMORY_CARD', 'WELCOME_VISITOR', 'FEED_VISITOR', 'DISMISS_VISITOR'].includes(action.type)) {
+    if (['DELIVER_TRACES', 'STORY_DELIVERED', 'ARRIVE', 'MARK_READ', 'CLAIM_MAIL', 'SAVE_MEMORY_CARD', 'WELCOME_VISITOR', 'FEED_VISITOR', 'DISMISS_VISITOR'].includes(action.type)) {
       renderCounts();
       if (!document.querySelector('#panelMail').hidden) renderMailList();
-      if (!document.querySelector('#panelMemory').hidden) renderMemoryBook();
+      if (!document.querySelector('#panelMemory').hidden && !document.activeElement?.matches('.memory-note')) renderMemoryBook();
     }
     if (['VISITOR_ARRIVE', 'WELCOME_VISITOR', 'FEED_VISITOR', 'DISMISS_VISITOR', 'RESET'].includes(action.type)) {
       renderVisitorInvite();
@@ -50,6 +65,7 @@ async function boot() {
     }
   });
 
+  initStories(content);
   renderCounts();
   renderVisitorInvite();
 

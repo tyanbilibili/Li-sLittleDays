@@ -3,7 +3,7 @@ const KEY = 'kuri-days:demo';
 const BACKUP_KEY = 'kuri-days:demo:backup';
 
 export const initial = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   scene: 'home',
   kuriMood: 'idle',
   currencies: { hazelnut: 300, amber: 6 },
@@ -13,7 +13,7 @@ export const initial = {
     charm: [],
     furniture: []
   },
-  pack: { bento: null, charm: null, tool: null },
+  outing: { departAt: 0, completed: 0, legacyMail: false },
   desk: { bento: null, charm: null, tool: null },
   yard: {
     grownAt: 0,
@@ -43,6 +43,8 @@ export const initial = {
   visitor: { active: null, history: [] }
 };
 
+let lastPrimary;
+let writingAllowed = true;
 let state = load() || structuredClone(initial);
 const listeners = new Set();
 
@@ -54,7 +56,9 @@ export function subscribe(fn) {
 }
 
 export function dispatch(action) {
-  state = reducer(state, action);
+  const next = reducer(state, action);
+  if (next === state) return;
+  state = next;
   save(state);
   listeners.forEach(fn => fn(state, action));
   return state;
@@ -95,79 +99,56 @@ function reducer(s, action) {
       };
     }
 
-    case 'PACK': {
-      const slot = action.slot;                        // bento | charm | tool
-      if (action.itemId && s.pack[slot] && s.pack[slot] !== action.itemId) return s;
-      const pack = { ...s.pack };
-      pack[slot] = action.itemId;                      // null = 取出
-      // 消耗品（便当/一次性护身符）在装入时就扣掉
-      let inv = s.inventory;
-      if (action.itemId && slot === 'bento') {
-        inv = { ...inv, bento: inv.bento.filter(i => i !== action.itemId) };
-      } else if (action.itemId && slot === 'charm' && action.once) {
-        inv = { ...inv, charm: inv.charm.filter(i => i !== action.itemId) };
-      }
-      return { ...s, pack, inventory: inv };
-    }
-
-    case 'SET_DESK':
-      return { ...s, desk: { ...s.desk, [action.slot]: action.itemId } };
-
-    case 'DEPART': {
-      // 消耗已装入的便当/一次性护身符（已在 PACK 时扣，这里只转交）
-      const packed = action.packed || s.pack;
-      const desk = action.fromDesk ? { bento: null, charm: null, tool: null } : s.desk;
-      const inventory = action.fromDesk
-        ? {
-            ...s.inventory,
-            bento: packed.bento ? s.inventory.bento.filter(i => i !== packed.bento) : s.inventory.bento,
-            charm: action.consumeCharm && packed.charm
-              ? s.inventory.charm.filter(i => i !== packed.charm)
-              : s.inventory.charm
-          }
-        : s.inventory;
+    case 'SET_DESK': {
+      const { slot, itemId } = action;
+      if (!Object.hasOwn(s.desk, slot) || (itemId && !s.inventory[slot].includes(itemId))) return s;
       return {
         ...s,
-        inventory,
-        desk,
-        journey: {
-          ...s.journey,
-          active: true,
-          destinationId: action.destinationId,
-          destinationName: action.destinationName,
-          departedAt: action.now,
-          returnAt: action.returnAt,
-          packed: { ...packed },
-          postcardsSent: 0,
-          maxPostcards: action.maxPostcards ?? 2,
-          pendingTraces: []
-        },
-        pack: { bento: null, tool: null, charm: null }
+        desk: { ...s.desk, [slot]: itemId },
+        outing: slot === 'bento' && !itemId ? { ...s.outing, departAt: 0 } : s.outing
       };
     }
 
-    case 'JOURNEY_TICK': {
-      if (!s.journey.active) return s;
+    case 'SCHEDULE_OUTING':
+      return s.desk.bento && !s.outing.departAt
+        ? { ...s, outing: { ...s.outing, departAt: action.departAt } } : s;
+
+    case 'CANCEL_OUTING':
+      return { ...s, outing: { ...s.outing, departAt: 0 } };
+
+    case 'DEPART': {
+      if (s.journey.active || !s.outing.departAt) return s;
+      const { journey, consumeCharm } = action;
+      const { bento, charm } = journey.packed;
+      if (!bento || !s.inventory.bento.includes(bento)) return s;
       return {
         ...s,
-        journey: {
-          ...s.journey,
-          postcardsSent: s.journey.postcardsSent + (action.newTraces?.length || 0),
-          pendingTraces: [...s.journey.pendingTraces, ...(action.newTraces || [])]
-        }
+        inventory: {
+          ...s.inventory,
+          bento: takeOne(s.inventory.bento, bento),
+          charm: consumeCharm ? takeOne(s.inventory.charm, charm) : s.inventory.charm
+        },
+        desk: { ...initial.desk },
+        outing: { ...s.outing, departAt: 0 },
+        journey: { ...journey, active: true, pendingTraces: [] }
       };
     }
 
     case 'DELIVER_TRACES': {
-      const incoming = action.traces || [];
+      if (!s.journey.active) return s;
       return {
         ...s,
-        traces: [...incoming, ...s.traces].slice(0, 200),
-        journey: { ...s.journey, pendingTraces: [] }
+        traces: mergeTraces(s, action.traces),
+        journey: {
+          ...s.journey,
+          postcardsSent: s.journey.postcardsSent + action.newCount,
+          pendingTraces: []
+        }
       };
     }
 
     case 'ARRIVE': {
+      if (!s.journey.active) return s;
       const gained = action.hazelnut || 0;
       return {
         ...s,
@@ -177,7 +158,8 @@ function reducer(s, action) {
         },
         currencies: { ...s.currencies, hazelnut: s.currencies.hazelnut + gained },
         souvenirs: [...(action.souvenirs || []), ...s.souvenirs].slice(0, 120),
-        traces: [...(action.traces || []), ...s.traces].slice(0, 200),
+        outing: { ...s.outing, completed: s.outing.completed + 1 },
+        traces: mergeTraces(s, action.traces || []),
         kuriMood: 'happy'
       };
     }
@@ -269,9 +251,25 @@ function reducer(s, action) {
     case 'SAY':
       return { ...s, lastSaid: action.text };
 
-    case 'MARK_READ':
-      return s.tracesRead.includes(action.id) ? s
-        : { ...s, tracesRead: [...s.tracesRead, action.id] };
+    case 'STORY_DELIVERED':
+      return s.traces.some(trace => trace.id === action.trace.id) ? s
+        : { ...s, traces: mergeTraces(s, [action.trace]) };
+
+    case 'STORY_REPLY': {
+      const trace = s.traces.find(trace => trace.id === action.id && trace.type === 'story');
+      if (!trace || trace.reply !== undefined || ![0, 1].includes(action.choice)) return s;
+      return { ...s, traces: s.traces.map(t => t.id === trace.id ? { ...t, reply: action.choice } : t) };
+    }
+
+    case 'MARK_READ': {
+      if (s.tracesRead.includes(action.id)) return s;
+      const isStory = s.traces.some(trace => trace.id === action.id && trace.type === 'story');
+      return {
+        ...s,
+        tracesRead: [...s.tracesRead, action.id],
+        traces: isStory ? s.traces.map(trace => trace.id === action.id ? { ...trace, readAt: Date.now() } : trace) : s.traces
+      };
+    }
 
     case 'SAVE_MEMORY_CARD':
       return s.memorySaved.includes(action.id) ? s
@@ -318,9 +316,29 @@ function bucketOf(itemId = '') {
   return null;
 }
 
+function takeOne(items, id) {
+  const index = items.indexOf(id);
+  return index < 0 ? items : [...items.slice(0, index), ...items.slice(index + 1)];
+}
+
+function mergeTraces(s, incoming) {
+  const saved = new Set(s.memorySaved);
+  const seen = new Set();
+  let ordinary = 0;
+  return [...incoming, ...s.traces].filter(trace => {
+    if (seen.has(trace.id)) return false;
+    seen.add(trace.id);
+    return trace.type === 'story' || saved.has(trace.id) || ordinary++ < 200;
+  });
+}
+
 function load() {
-  const primary = localStorage.getItem(KEY);
-  const backup = localStorage.getItem(BACKUP_KEY);
+  let primary, backup;
+  try {
+    primary = localStorage.getItem(KEY);
+    lastPrimary = primary;
+    backup = localStorage.getItem(BACKUP_KEY);
+  } catch { return null; }
   for (const raw of [primary, backup]) {
     try {
       if (!raw) continue;
@@ -341,9 +359,11 @@ function restore(parsed) {
     const desk = parsed.desk || {};
     const journey = parsed.journey || {};
     const decor = parsed.decor || {};
-    return {
+    const legacy = parsed.schemaVersion < 5;
+    const { pack: _legacyPack, ...saved } = parsed;
+    const normalized = {
       ...base,
-      ...parsed,
+      ...saved,
         schemaVersion: initial.schemaVersion,
       // 嵌套对象逐层补默认值，旧存档缺字段时不会变成 undefined
       currencies: { ...base.currencies, ...(parsed.currencies || {}) },
@@ -353,8 +373,11 @@ function restore(parsed) {
         charm: list(inventory.charm, base.inventory.charm),
         furniture: list(inventory.furniture, base.inventory.furniture)
       },
-      pack: { ...base.pack, ...pack },
       desk: { ...base.desk, ...desk },
+      outing: {
+        ...base.outing,
+        ...(legacy ? { legacyMail: true, completed: journey.active || list(parsed.traces).length ? 1 : 0 } : parsed.outing)
+      },
       yard: { ...base.yard, ...(parsed.yard || {}) },
       journey: {
         ...base.journey,
@@ -381,18 +404,107 @@ function restore(parsed) {
       memorySaved: list(parsed.memorySaved, base.memorySaved),
       memoryNotes: parsed.memoryNotes || {}
     };
+    if (legacy) {
+      for (const slot of ['bento', 'tool', 'charm']) {
+        const id = pack[slot];
+        if (!id) continue;
+        if (slot === 'bento' || ['charm.clover', 'charm.compass'].includes(id)) {
+          normalized.inventory[slot] = [...normalized.inventory[slot], id];
+        }
+        if (normalized.inventory[slot].includes(id)) normalized.desk[slot] ??= id;
+      }
+    }
+    if (normalized.journey.active) {
+      const j = normalized.journey;
+      if (!Number.isFinite(j.returnAt) || j.returnAt <= 0) j.active = false;
+      else if (!Number.isFinite(j.departedAt) || j.departedAt <= 0 || j.departedAt >= j.returnAt) {
+        // 旧版 DEPART 错用了 now 字段，旧旅程仍允许正常收尾。
+        j.departedAt = Math.max(1, j.returnAt - 160_000);
+      }
+    }
+    const outing = normalized.outing;
+    if (!Number.isFinite(outing.departAt) || outing.departAt < 0) outing.departAt = 0;
+    if (!Number.isSafeInteger(outing.completed) || outing.completed < 0) outing.completed = 0;
+    return normalized;
 }
 
 function list(value, fallback = []) {
   return Array.isArray(value) ? value : fallback;
 }
 
+export function saveNow() { return save(state); }
+
+function reportConflict() {
+  writingAllowed = false;
+  window.dispatchEvent(new Event('app:save-conflict'));
+}
+
+window.addEventListener('storage', event => {
+  if ((event.key === KEY || event.key === null) && localStorage.getItem(KEY) !== lastPrimary) reportConflict();
+});
+
+export function importSave(raw) {
+  const file = JSON.parse(raw);
+  if (file?.game !== 'kuri-days' || file.format !== 1 || !file.state || typeof file.state !== 'object') {
+    throw new Error('这不是《它的小日子》的存档文件。');
+  }
+  if (file.state.schemaVersion > initial.schemaVersion) throw new Error('这份存档来自更新的游戏版本。');
+  const imported = restore(file.state);
+  if (!imported || !validImport(imported)) throw new Error('这份存档不完整或已损坏。');
+  if (!save(imported)) throw new Error('无法写入当前浏览器，原来的进度没有被替换。');
+}
+
+function validImport(s) {
+  const nonnegative = n => Number.isSafeInteger(n) && n >= 0;
+  const shortText = v => typeof v === 'string' && v.length <= 2000;
+  const art = v => typeof v === 'string' && /^art\/postcards\/[a-z0-9-]+\.webp$/.test(v);
+  const textList = v => Array.isArray(v) && v.every(shortText);
+  return ['home', 'yard'].includes(s.scene) && ['hazelnut', 'amber'].every(k => nonnegative(s.currencies[k]))
+    && Object.values(s.inventory).every(textList) && Object.values(s.decor).every(textList)
+    && Array.isArray(s.yard.harvested) && s.yard.harvested.every(nonnegative) && nonnegative(s.yard.grownAt)
+    && Array.isArray(s.life.recent) && s.life.recent.every(shortText)
+    && [s.souvenirs, s.tracesRead, s.memorySaved, s.mailClaimed, s.giftsLeft].every(textList)
+    && [s.traces, s.journey.pendingTraces].every(list => list.every(t => t && shortText(t.id)
+      && shortText(t.title) && shortText(t.text) && shortText(t.from)
+      && (!Object.hasOwn(t, 'sentAt') || (nonnegative(t.sentAt) && t.sentAt <= 8.64e15))
+      && (t.type === 'note' || (t.type === 'postcard' && art(t.art))
+        || (t.type === 'story' && shortText(t.arcId) && nonnegative(t.chapter)
+          && (!Object.hasOwn(t, 'echo') || shortText(t.echo))
+          && (!Object.hasOwn(t, 'readAt') || (nonnegative(t.readAt) && t.readAt <= 8.64e15))
+          && (!Object.hasOwn(t, 'reply') || [0, 1].includes(t.reply))))))
+    && s.visitor.history.every(v => v && shortText(v.name))
+    && (!s.visitor.active || shortText(s.visitor.active.id))
+    && (!s.journey.active || (shortText(s.journey.destinationId) && shortText(s.journey.destinationName)
+      && nonnegative(s.journey.postcardsSent)))
+    && s.memoryNotes && typeof s.memoryNotes === 'object' && !Array.isArray(s.memoryNotes)
+    && Object.values(s.memoryNotes).every(shortText);
+}
+
 function save(s) {
   try {
     const previous = localStorage.getItem(KEY);
-    if (previous) localStorage.setItem(BACKUP_KEY, previous);
-    localStorage.setItem(KEY, JSON.stringify(s));
-  } catch { /* 忽略 */ }
+    if (!writingAllowed || (lastPrimary !== undefined && lastPrimary !== previous)) {
+      reportConflict();
+      return false;
+    }
+    const next = JSON.stringify(s);
+    if (previous === next) return true;
+    try {
+      if (JSON.parse(previous)?.schemaVersion > initial.schemaVersion) {
+        window.dispatchEvent(new Event('app:save-unavailable'));
+        return false;
+      }
+    } catch { /* 主存档无法解析，可以用恢复出来的进度替换。 */ }
+    localStorage.setItem(KEY, next);
+    lastPrimary = next;
+    try {
+      if (previous && restore(JSON.parse(previous))) localStorage.setItem(BACKUP_KEY, previous);
+    } catch { /* 保留原有备份 */ }
+    return true;
+  } catch {
+    window.dispatchEvent(new Event('app:save-unavailable'));
+    return false;
+  }
 }
 
 export function reset() {

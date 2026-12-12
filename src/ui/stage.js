@@ -1,7 +1,7 @@
 // 舞台：场景切换、小栗动作与世界布局。
 import { $, spawnMotes } from '../core/util.js';
 import { getState, dispatch, subscribe } from '../core/store.js';
-import { pickBeat, awayLine, beatPose } from '../game/lifescript.js';
+import { currentSlot, pickBeat, awayLine, beatPose } from '../game/lifescript.js';
 import { seasonOf, phaseOf, atmosphereText } from '../game/season.js';
 import { renderFurnitureSprites, interactAnchor, furnitureOf } from './decor.js';
 import * as actor from './actor.js';
@@ -15,7 +15,15 @@ export function initStage(c) {
   layoutWorld();
   window.addEventListener('resize', layoutWorld);
   refreshAtmosphere();
-  window.setInterval(refreshAtmosphere, 60000);
+  const sceneTime = () => `${new Date().toDateString()}:${currentSlot()}`;
+  let lastSlot = sceneTime();
+  const updateClock = () => {
+    refreshAtmosphere();
+    const slot = sceneTime();
+    if (slot !== lastSlot) { lastSlot = slot; renderScene(); }
+  };
+  window.setInterval(updateClock, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) updateClock(); });
 
   document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => {
     const scene = btn.dataset.scene;
@@ -39,6 +47,8 @@ export function initStage(c) {
   });
   subscribe((state, action) => {
     if (['SET_SCENE', 'RESET', 'DEPART', 'ARRIVE', 'PLACE_FURNITURE', 'REMOVE_FURNITURE'].includes(action.type)) renderScene();
+    if (['SCHEDULE_OUTING', 'CANCEL_OUTING', 'DELIVER_TRACES', 'MARK_READ'].includes(action.type)) renderMainAction();
+    if (action.type === 'MARK_READ' && action.id.startsWith('story:') && state.scene === 'home' && !state.journey.active) renderScene();
     if (action.type === 'SET_MOOD') renderMood();
     if (['HARVEST', 'CLAIM_MAIL', 'BUY', 'ARRIVE'].includes(action.type)) renderPurse();
     if (['LEAVE_GIFT', 'SAY'].includes(action.type)) {
@@ -58,20 +68,23 @@ export function initStage(c) {
       setTimeout(() => { if (!getState().journey.active) renderScene(); }, 3200);
     }, 900);
   });
-  renderScene(); renderPurse(); renderMood();
+  renderScene(); renderPurse();
 }
 
 function layoutWorld() {
   const stage = $('#stage'), world = $('#sceneWorld');
   if (!stage || !world) return;
   const w = stage.clientWidth, h = stage.clientHeight, r = 1024 / 1536;
+  if (!w || !h) return;
   const ww = w / h < r ? h * r : w;
   const wh = w / h < r ? h : w / r;
   world.style.width = ww + 'px'; world.style.height = wh + 'px';
+  world.style.setProperty('--actor-inset', `${Math.max(0, (ww - w) / 2) + 6}px`);
+  world.style.setProperty('--world-h', `${wh}px`);
 }
 
-function actorTarget(sceneKey, beatId) {
-  const bp = beatPose(beatId), s = getState();
+function actorTarget(sceneKey, beat) {
+  const bp = beatPose(beat), s = getState();
   if (bp.at?.startsWith('furn.')) {
     const item = furnitureOf(bp.at);
     if (item && (s.decor[item.area] || []).includes(item.id) && item.area === sceneKey) {
@@ -96,43 +109,48 @@ function renderScene() {
   $('#kuri').classList.toggle('is-away', away);
   $('#awayBadge').hidden = !away;
   if (away) {
-    const mins = Math.max(1, Math.ceil((s.journey.returnAt - Date.now()) / 60000));
-    $('#awayText').textContent = `它去${s.journey.destinationName}了 · 约 ${mins} 分钟后回来`;
+    $('#awayText').textContent = '小栗出门了 · 有空再来看看信箱';
   }
   const nuts = $('#nuts');
-  if (s.scene === 'yard' && !away) {
+  if (s.scene === 'yard') {
     nuts.hidden = false;
     document.dispatchEvent(new Event('app:render-nuts'));
   } else { nuts.hidden = true; nuts.innerHTML = ''; }
   renderFurnitureSprites(s.scene);
-  let beat = null;
-  if (!away) {
-    beat = pickBeat(content, s.life.beatId, s.scene);
-    if (beat && beat.id !== s.life.beatId) dispatch({ type: 'SET_BEAT', beatId: beat.id });
-    beat = beat || content.beats.find(b => b.id === getState().life.beatId);
-    if (beat?.mood) setMood(beat.mood);
-  }
+  const beat = away ? null : pickBeat(content, s.scene);
+  if (beat?.mood && s.kuriMood !== beat.mood) renderMood(beat.mood);
   if (!away && beat) {
-    const t = actorTarget(s.scene, beat.id);
+    const t = actorTarget(s.scene, beat);
     if (t.snap) actor.moveTo(t.anchor, t.pose); else actor.placeAt(t.anchor, t.pose);
   } else if (!away) actor.placeAt(sc.kuriAnchors[sc.kuriDefault], 'idle');
-  $('#glimpseText').textContent = away ? awayLine(s.journey) : beat ? (beat.glimpse || '它在屋里待着。') : '它在院子里转悠。地上掉了几颗榛果。';
+  $('#glimpseText').textContent = away ? awayLine() : beat ? (beat.glimpse || '它在屋里待着。') : '它在院子里转悠。地上掉了几颗榛果。';
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('is-on', b.dataset.scene === s.scene));
+  renderMainAction();
+  $('#subActions').style.display = 'flex';
+}
+
+function renderMainAction() {
+  const s = getState();
   const main = $('#btnMain');
+  const unreadPostcard = s.traces.some(t => t.type === 'postcard' && !s.tracesRead.includes(t.id));
+  main.disabled = false;
   if (s.scene === 'yard') {
-    main.textContent = away ? '它出门了' : '收获榛果'; main.disabled = away ? '' : null;
-    main.onclick = away ? null : () => document.dispatchEvent(new Event('app:harvest-all'));
+    main.textContent = '收获榛果';
+    main.onclick = () => document.dispatchEvent(new Event('app:harvest-all'));
+  } else if (unreadPostcard && !s.memorySaved.length) {
+    main.textContent = '小栗寄来明信片了';
+    main.onclick = () => document.querySelector('.nav-item[data-scene="mail"]').click();
   } else {
-    main.textContent = away ? '给下次出门备好东西' : '准备行囊'; main.disabled = null;
+    main.textContent = s.outing.departAt ? '看看桌上的便当'
+      : s.journey.active ? '给下次出门留便当' : '给小栗留份便当';
     main.onclick = () => {
       $('#scrim').hidden = false; $('#sheetPack').hidden = false;
       document.dispatchEvent(new Event('app:render-pack'));
     };
   }
-  $('#subActions').style.display = 'flex';
 }
 
-function renderMood() { $('#kuri').dataset.mood = getState().kuriMood; }
+function renderMood(mood = getState().kuriMood) { $('#kuri').dataset.mood = mood; }
 
 function refreshAtmosphere() {
   const now = new Date();
