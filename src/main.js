@@ -10,6 +10,7 @@ import { initJourney } from './ui/journey.js';
 import { initMailbox, renderCounts, renderList as renderMailList } from './ui/mailbox.js';
 import { initMemoryBook, renderMemoryBook } from './ui/memorybook.js';
 import { initInteract } from './ui/interact.js';
+import { initCloud } from './ui/cloud.js';
 import { initSaveFiles } from './ui/savefiles.js';
 
 async function boot() {
@@ -32,6 +33,7 @@ async function boot() {
   saveNow();
   mountSprite();
   initMailbox(content);
+  initCloud(renderCounts);
   initMemoryBook(content);
   initInteract(content);
   initPack(content);

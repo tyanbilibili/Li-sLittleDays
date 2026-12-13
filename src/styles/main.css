@@ -700,3 +700,12 @@ button:focus-visible, summary:focus-visible, textarea:focus-visible{outline:2px 
 
 .story-keepsake{border-left:3px solid #b88255;padding:5px 10px;margin:0 0 12px;color:var(--ink-soft);font-size:14px;background:rgba(193,148,81,.09)}
 .story-echo{margin:12px 0;padding:10px 12px;line-height:1.8;background:#f5efdf;border-radius:3px 12px 10px 3px;color:#675034;font-size:15px;overflow-wrap:anywhere}
+.cloud-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cloud-row input{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
+.cloud-row .btn,#mailBody .cloud-row button{font-size:14px;padding:9px 12px;flex:1 0 auto}
+#cloudIdentity,.system-mail{overflow-wrap:anywhere}
+#mailTabs{padding-inline:10px;gap:2px;justify-content:center}
+#mailTabs .tab{padding:8px 7px;letter-spacing:0}
+.system-mail summary{cursor:pointer;font-weight:bold}
+.system-mail p{white-space:pre-wrap;margin:10px 0;line-height:1.65}
+.system-mail img{display:block;max-width:100%;border-radius:10px;margin:8px auto}

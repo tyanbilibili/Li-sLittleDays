@@ -44,6 +44,7 @@ export const initial = {
 };
 
 let lastPrimary;
+export let recoveredLocal = false;
 let writingAllowed = true;
 let state = load() || structuredClone(initial);
 const listeners = new Set();
@@ -338,6 +339,7 @@ function load() {
     primary = localStorage.getItem(KEY);
     lastPrimary = primary;
     backup = localStorage.getItem(BACKUP_KEY);
+    recoveredLocal = !primary;
   } catch { return null; }
   for (const raw of [primary, backup]) {
     try {
@@ -346,6 +348,7 @@ function load() {
       const restored = restore(parsed);
       if (restored) return restored;
     } catch { /* 继续尝试备份 */ }
+    recoveredLocal = true;
   }
   return null;
 }
@@ -452,6 +455,8 @@ export function importSave(raw) {
   const imported = restore(file.state);
   if (!imported || !validImport(imported)) throw new Error('这份存档不完整或已损坏。');
   if (!save(imported)) throw new Error('无法写入当前浏览器，原来的进度没有被替换。');
+  state = imported;
+  window.dispatchEvent(new Event('app:imported'));
 }
 
 function validImport(s) {
@@ -497,6 +502,7 @@ function save(s) {
     } catch { /* 主存档无法解析，可以用恢复出来的进度替换。 */ }
     localStorage.setItem(KEY, next);
     lastPrimary = next;
+    window.dispatchEvent(new Event('app:local-saved'));
     try {
       if (previous && restore(JSON.parse(previous))) localStorage.setItem(BACKUP_KEY, previous);
     } catch { /* 保留原有备份 */ }

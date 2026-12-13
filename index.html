@@ -210,7 +210,22 @@
     <div class="panel-body memory-body">
       <div id="memoryBody"></div>
       <details class="save-tools">
-        <summary>存档与备份</summary>
+        <summary>存档与备份 · 云存档</summary>
+        <form id="cloudLogin" class="cloud-row">
+          <input type="email" id="cloudEmail" placeholder="账号邮箱" aria-label="账号邮箱" autocomplete="username" required>
+          <input type="password" id="cloudPassword" placeholder="密码（至少 8 位）" aria-label="密码" autocomplete="current-password" minlength="8" required>
+          <button class="btn btn-solid" type="submit">登录</button>
+          <button class="btn btn-ghost" type="submit" value="register">注册</button>
+        </form>
+        <div id="cloudAccount" hidden>
+          <p id="cloudIdentity"></p>
+          <div class="cloud-row">
+            <button class="btn btn-solid" id="cloudUpload">上传本机</button>
+            <button class="btn btn-ghost" id="cloudRestore">恢复云端</button>
+            <button class="btn btn-ghost" id="cloudLogout">退出登录</button>
+          </div>
+        </div>
+        <p id="cloudStatus" role="status"></p>
         <p>进度保存在当前浏览器。清除网站数据或更换设备前，请先导出存档。导入会替换当前进度。</p>
         <div class="pack-foot">
           <button type="button" class="btn btn-ghost" id="exportSave">导出存档</button>
@@ -233,6 +248,7 @@
     <nav class="tabs" id="mailTabs">
       <button class="tab is-on" data-tab="traces" type="button">它寄来的 <em id="traceCount">2</em></button>
       <button class="tab" data-tab="mail" type="button">邮包 <em id="parcelCount">1</em></button>
+      <button class="tab" data-tab="system" type="button">系统邮件 <em id="systemCount"></em></button>
     </nav>
     <div class="panel-body" id="mailBody"></div>
   </section>

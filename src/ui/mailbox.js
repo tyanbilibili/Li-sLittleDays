@@ -3,6 +3,8 @@ import { $, el, toast, ICONS } from '../core/util.js';
 import { chapterChoices } from '../game/stories.js';
 import { getState, dispatch } from '../core/store.js';
 
+import { renderInbox, unreadCount } from './cloud.js';
+
 let content = null;
 const storyIndex = new Map();
 const dateLabel = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -43,7 +45,8 @@ export function renderCounts() {
   $('#traceCount').textContent = unread || all.length;
   $('#parcelCount').textContent = parcels;
   const badge = $('#mailBadge');
-  const total = unread + parcels;
+  $('#systemCount').textContent = unreadCount() || '';
+  const total = unread + parcels + unreadCount();
   badge.textContent = total > 0 ? String(total) : '';
   badge.dataset.zero = total > 0 ? '0' : '1';
 }
@@ -60,6 +63,7 @@ export function renderList(tab = currentTab) {
   body.innerHTML = '';
   const s = getState();
 
+  if (tab === 'system') return renderInbox(body);
   if (tab === 'traces') {
     const all = allTraces();
     if (!all.length) {
